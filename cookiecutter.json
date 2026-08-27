@@ -1,9 +1,7 @@
 {
   "project_name": "My FastAPI Service",
   "project_slug": "{{ cookiecutter.project_name.lower().replace(' ', '_').replace('-', '_') }}",
-  "package_name": "app",
+  "package_name": "application",
   "python_version": "3.12",
-  "use_asyncpg": "yes",
-  "use_redis": "yes",
   "author_name": "Sultan Kurbanov"
 }
