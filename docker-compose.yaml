@@ -1,0 +1,59 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    hostname: rabbitmq
+    container_name: rabbitmq
+    restart: always
+    env_file:
+      - .env
+    ports:
+      - "0.0.0.0:5672:5672"
+    volumes:
+      - ./rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: [ "CMD", "rabbitmq-diagnostics", "-q", "ping" ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  rediska:
+    image: redis:8.8.0-alpine3.23
+    restart: always
+    container_name: rediska
+    command: >
+      redis-server 
+      --user default off 
+      --user ${REDIS_USER} on >${REDIS_PASSWORD} ~* +@all
+    ports:
+      - "0.0.0.0:6379:6379"
+    volumes:
+      - ./redis-data:/data
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 3s
+      timeout: 3s
+      retries: 5
+
+
+  pg_db:
+    image: postgres:17-alpine3.23
+    container_name: pg_db
+    volumes:
+      - ./pg-data:/var/lib/postgresql/data
+    env_file:
+      - .env
+    ports:
+      - "0.0.0.0:5432:5432"
+    restart: always
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d  ${POSTGRES_DB}" ]
+      interval: 3s
+      timeout: 3s
+      retries: 5
+
+
+
+volumes:
+  pg_data:
+  rabbitmq-data:
+  redis_data:
